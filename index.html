@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijital Değerler Testi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #1F2937;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .game-container {
+            background-color: #FFFFFF;
+            border-radius: 1.5rem;
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.1), 0 8px 16px -4px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        .progress-bar {
+            height: 1rem;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            background-color: #E5E7EB;
+        }
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s ease-in-out;
+        }
+        .option-button {
+            background-color: #E5E7EB;
+            color: #374151;
+            font-weight: 600;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease-in-out;
+            text-align: left;
+        }
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container" class="game-container">
+
+        <section id="start-screen">
+            <h1 id="title" class="text-4xl md:text-5xl font-extrabold text-[#118AB2] mb-4">Dijital Değerler Testi 🎯</h1>
+            <p id="intro-text" class="text-gray-600 mb-6">Giderek daha fazla zaman geçirdiğimiz dijital dünya, yeni iletişim biçimleri sunuyor. Bu testte, grup olarak dijital dünyadaki ahlaki pusulanızın ne kadar güçlü olduğunu ölçeceksiniz. Her soruda doğru seçeneği bulup en yüksek puanı toplamaya çalışın!</p>
+            <div class="flex items-center justify-between mb-4">
+                <input type="text" id="group-name-input" placeholder="Grup Adınızı Yazın" class="flex-1 p-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#118AB2] text-center">
+                <select id="lang-select" class="ml-2 p-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#118AB2] text-center">
+                    <option value="tr">Türkçe</option>
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                    <option value="ar">العربية</option>
+                    <option value="ky">Кыргызча</option>
+                    <option value="az">Azərbaycanca</option>
+                    <option value="ps">پښتو</option>
+                    <option value="bs">Bosanski</option>
+                    <option value="ka">ქართული</option>
+                    <option value="sq">Shqip</option>
+                    <option value="hu">Magyar</option>
+                    <option value="ru">Русский</option>
+                </select>
+            </div>
+            <button id="start-button" onclick="startGame()" class="bg-[#06D6A0] text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-[#04AC82] transition-colors duration-300">Testi Başlat</button>
+        </section>
+
+        <section id="game-screen" class="hidden">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                <div class="text-left w-full md:w-auto">
+                    <p id="group-name-label" class="text-sm text-gray-500">Grup Adı:</p>
+                    <p id="group-name" class="text-lg font-bold"></p>
+                </div>
+                <div class="text-right w-full md:w-auto">
+                    <p id="question-label" class="text-sm text-gray-500">Soru</p>
+                    <p id="score-text" class="text-lg font-bold">0 / 10</p>
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-4 mb-8">
+                <div class="w-1/2 bg-white rounded-lg p-3 shadow-lg flex flex-col items-center">
+                    <p id="values-label" class="text-xs text-gray-500 mb-1">Değerler</p>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div id="values-bar" class="bg-[#118AB2] h-4 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="w-1/2 bg-white rounded-lg p-3 shadow-lg flex flex-col items-center">
+                    <p id="footprint-label" class="text-xs text-gray-500 mb-1">Dijital Hatalar</p>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div id="footprint-bar" class="bg-[#EF476F] h-4 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-100 rounded-lg p-6 mb-8 min-h-[150px] flex items-center justify-center">
+                <p id="question-text" class="text-xl md:text-2xl text-center font-semibold text-gray-800">Soru metni burada görünecek...</p>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            </div>
+        </section>
+
+        <section id="end-screen" class="hidden">
+            <h2 id="end-title" class="text-3xl md:text-4xl font-extrabold text-[#06D6A0] mb-4">Maceranız Sona Erdi! 🎉</h2>
+            <p id="final-message" class="text-lg md:text-xl text-gray-700 mb-6"></p>
+            <div class="bg-gray-100 rounded-lg p-6 mb-8">
+                <p id="final-score-label" class="text-sm text-gray-500 mb-1">Doğru Cevap Sayısı</p>
+                <p id="final-score-text" class="text-3xl font-extrabold text-[#06D6A0] mb-4"></p>
+            </div>
+            <button id="restart-button" onclick="restartGame()" class="bg-gray-400 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-500 transition-colors duration-300">Yeniden Oyna</button>
+        </section>
+
+    </div>
+
+    <script>
+        const translations = {
+            tr: {
+                title: "Dijital Değerler Testi 🎯",
+                introText: "Giderek daha fazla zaman geçirdiğimiz dijital dünya, yeni iletişim biçimleri sunuyor. Bu testte, grup olarak dijital dünyadaki ahlaki pusulanızın ne kadar güçlü olduğunu ölçeceksiniz. Her soruda doğru seçeneği bulup en yüksek puanı toplamaya çalışın!",
+                groupNamePlaceholder: "Grup Adınızı Yazın",
+                startButton: "Testi Başlat",
+                groupNameLabel: "Grup Adı:",
+                questionLabel: "Soru",
+                valuesLabel: "Değerler",
+                footprintLabel: "Dijital Hatalar",
+                questionPlaceholder: "Soru metni burada görünecek...",
+                endTitle: "Maceranız Sona Erdi! 🎉",
+                finalScoreLabel: "Doğru Cevap Sayısı",
+                restartButton: "Yeniden Oyna",
+                messages: {
+                    high: "Dijital değerler konusunda harikasınız! Bilinçli ve etik seçimler yaparak gerçek birer dijital vatandaş olduğunuzu kanıtladınız.",
+                    medium: "İyi bir başlangıç! Dijital dünyada pusulanızı nasıl kullanacağınızı biliyorsunuz. Bazı konularda daha fazla düşünerek mükemmelleşebilirsiniz.",
+                    low: "Daha fazla pratik yapmaya ihtiyacınız var! Dijital dünyada dikkatli olmak ve doğru kararlar vermek çok önemli."
+                },
+                questions: [
+                    { text: "Daha fazla beğeni almak için arkadaşınla gezmediğin halde gezmiş gibi sahte bir fotoğraf paylaşmak sence doğru bir davranış mıdır?", options: [{ text: "Evet, herkes böyle yapıyor.", isCorrect: false }, { text: "Evet, çünkü kimseye zarar vermiyor.", isCorrect: false }, { text: "Hayır, bu bir dürüstlük sorunudur ve takipçileri aldatır.", isCorrect: true }, { text: "Hayır, çünkü çok fazla beğeni alınca kıskançlık yaratır.", isCorrect: false }] },
+                    { text: "Bir sosyal medya linç kampanyasının ortasında kaldığını varsayalım. O kişi hakkında bilgin olmamasına rağmen, herkes gibi kötü bir yorum yazar mıydın?", options: [{ text: "Evet, herkes yazıyor, bir şey olmaz.", isCorrect: false }, { text: "Evet, o kişi bunu hak etmiştir.", isCorrect: false }, { text: "Hayır, bu bir linç kültürünü besler ve empati eksikliğidir.", isCorrect: true }, { text: "Hayır, ama bu benim takipçilerimi azaltır.", isCorrect: false }] },
+                    { text: "Bir arkadaşının izni olmadan, onun komik ama özel bir anını içeren fotoğrafını sosyal medyada paylaşmak hangi değeri zedeler?", options: [{ text: "Arkadaşlığınızı güçlendirir.", isCorrect: false }, { text: "Popülerliğinizi artırır.", isCorrect: false }, { text: "Mahremiyet ve saygı değerlerini zedeler.", isCorrect: true }, { text: "Dürüstlük değerini zedeler.", isCorrect: false }] },
+                    { text: "Her anını (yemeğini, ders çalışmanı, aileni) sosyal medyada paylaşmak, geleneksel 'mahremiyet' değerine nasıl bir etki yapar?", options: [{ text: "Geleneksel değerleri güçlendirir.", isCorrect: false }, { text: "Mahremiyet kavramını tamamen ortadan kaldırır.", isCorrect: true }, { text: "Sadece arkadaşlarla paylaşım yapıldığı için bir zararı olmaz.", isCorrect: false }, { text: "Hayatı daha ilginç hale getirir.", isCorrect: false }] },
+                    { text: "Sosyal medyada gördüğün kusursuz hayatlar karşısında kendi hayatını yetersiz hissetmeye başladın. Bu duyguyla başa çıkmak için ne yapmalısın?", options: [{ text: "Kendi hayatını da daha kusursuz göstermeye çalışmalısın.", isCorrect: false }, { text: "Paylaşım yapmayı tamamen bırakmalısın.", isCorrect: false }, { text: "Kanaat sahibi olmalı ve başkalarının sadece gösterilen hayatlarına odaklanmamalısın.", isCorrect: true }, { text: "Onların paylaşımlarını kötülemeye başlamalısın.", isCorrect: false }] },
+                    { text: "Okulda bir dedikodu yayıldı. Gerçekliğini kontrol etmeden bu dedikoduyu sosyal medyada paylaşman hangi değeri zedeler?", options: [{ text: "Sanal ortamda dürüstlüğü.", isCorrect: false }, { text: "Doğruluk ve dürüstlük.", isCorrect: true }, { text: "Paylaşım özgürlüğü.", isCorrect: false }, { text: "İletişim hızı.", isCorrect: false }] },
+                    { text: "Online bir oyunda tanımadığın bir oyuncuya karşı kaba ve aşağılayıcı yorumlar yazman ne gibi bir ahlaki soruna yol açar?", options: [{ text: "Sadece bir oyun olduğu için bir sorun yoktur.", isCorrect: false }, { text: "Anonimlik arkasına saklanarak saygısızlığı normalleştirir.", isCorrect: true }, { text: "Oyunun kurallarına uymadığı için bir sorundur.", isCorrect: false }, { text: "Sadece o oyuncu üzüldüğü için sorunlu değildir.", isCorrect: false }] },
+                    { text: "Arkadaşın sana özel bir sırrını mesajla attı ve 'kimseye söyleme' dedi. Sen de bu sırrı başka bir arkadaşına anlattın. Bu davranışın sonucunda ne olur?", options: [{ text: "Sır internet ortamında daha hızlı yayılır.", isCorrect: false }, { text: "Arkadaşınla olan güven bağın zedelenir.", isCorrect: true }, { text: "Kimse bu sırrı önemsemez.", isCorrect: false }, { text: "Sırrı internette paylaştığın için arkadaşın sana teşekkür eder.", isCorrect: false }] },
+                    { text: "Sosyal medyada bir tartışma sırasında, çoğunluk haksız birine karşı saldırıya geçti. Çoğunluğun aksine, sen o kişiyi savundun. Bu davranışın hangi erdemi yansıtır?", options: [{ text: "Sosyal medya kurallarına uymayı.", isCorrect: false }, { text: "Cesaret ve adalet duygusunu.", isCorrect: true }, { text: "Linç kültürüne katkıda bulunmayı.", isCorrect: false }, { text: "Sadece kendi düşünceni önemsemeyi.", isCorrect: false }] },
+                    { text: "Arkadaşlarınla buluştuğunda bile sürekli telefonuna bakıyorsun. Bu durum hangi değerleri erozyona uğratır?", options: [{ text: "Eğlence ve hobiler.", isCorrect: false }, { text: "Teknoloji ve iletişim.", isCorrect: false }, { text: "Gerçek hayattaki ilişkiler, sorumluluk ve denge.", isCorrect: true }, { text: "Sanal ortamdaki ilişkiler.", isCorrect: false }] }
+                ]
+            },
+            en: {
+                title: "Digital Values Test 🎯",
+                introText: "The digital world, where we spend an increasing amount of time, offers new forms of interaction and communication. In this test, your group will measure how strong your ethical compass is in the digital world. Find the correct option for each question to get the highest score!",
+                groupNamePlaceholder: "Enter Your Group Name",
+                startButton: "Start Test",
+                groupNameLabel: "Group Name:",
+                questionLabel: "Question",
+                valuesLabel: "Values",
+                footprintLabel: "Digital Errors",
+                questionPlaceholder: "Question text will appear here...",
+                endTitle: "Your Adventure Has Ended! 🎉",
+                finalScoreLabel: "Number of Correct Answers",
+                restartButton: "Play Again",
+                messages: {
+                    high: "Congratulations on your digital values! You've proven to be true digital citizens by making conscious and ethical choices.",
+                    medium: "A good start! You know how to use your compass in the digital world. You can improve by thinking more about certain topics.",
+                    low: "You need more practice! It's very important to be careful and make the right decisions in the digital world."
+                },
+                questions: [
+                    { text: "Is it right to share a fake photo of a trip with your friend to get more likes, even if you didn't go?", options: [{ text: "Yes, everyone does that.", isCorrect: false }, { text: "Yes, because it doesn't harm anyone.", isCorrect: false }, { text: "No, this is an issue of honesty and deceives followers.", isCorrect: true }, { text: "No, because it creates jealousy when you get too many likes.", isCorrect: false }] },
+                    { text: "Assume you're in the middle of a social media lynch campaign. Even if you have no knowledge about the person, would you write a nasty comment like everyone else?", options: [{ text: "Yes, everyone is writing, so it's fine.", isCorrect: false }, { text: "Yes, the person deserves it.", isCorrect: false }, { text: "No, this fuels a lynch culture and shows a lack of empathy.", isCorrect: true }, { text: "No, but this will decrease my followers.", isCorrect: false }] },
+                    { text: "Sharing a funny but private photo of a friend on social media without their permission damages which value?", options: [{ text: "It strengthens your friendship.", isCorrect: false }, { text: "It increases your popularity.", isCorrect: false }, { text: "It damages the values of privacy and respect.", isCorrect: true }, { text: "It damages the value of honesty.", isCorrect: false }] },
+                    { text: "Sharing every moment of your life (meals, studying, family) on social media, what impact does it have on the traditional value of 'privacy'?", options: [{ text: "It strengthens traditional values.", isCorrect: false }, { text: "It completely erases the concept of privacy.", isCorrect: true }, { text: "It causes no harm because you only share with friends.", isCorrect: false }, { text: "It makes life more interesting.", isCorrect: false }] },
+                    { text: "You started feeling inadequate after seeing perfect lives on social media. What should you do to cope with this feeling?", options: [{ text: "You should try to make your life look more perfect too.", isCorrect: false }, { text: "You should completely stop posting.", isCorrect: false }, { text: "You should be content and not focus on the curated lives of others.", isCorrect: true }, { text: "You should start criticizing their posts.", isCorrect: false }] },
+                    { text: "A rumor spread at school. If you share it on social media without checking its authenticity, which value does it damage?", options: [{ text: "Honesty in a virtual environment.", isCorrect: false }, { text: "Truth and honesty.", isCorrect: true }, { text: "Freedom of sharing.", isCorrect: false }, { text: "Speed of communication.", isCorrect: false }] },
+                    { text: "Writing rude and humiliating comments to an unknown player in an online game leads to what kind of ethical problem?", options: [{ text: "There is no problem because it's just a game.", isCorrect: false }, { text: "It normalizes disrespect by hiding behind anonymity.", isCorrect: true }, { text: "It's a problem because it doesn't follow game rules.", isCorrect: false }, { text: "It's not a problem because only that player is upset.", isCorrect: false }] },
+                    { text: "Your friend sent you a private message saying 'don't tell anyone'. You told another friend. What is the consequence of this action?", options: [{ text: "The secret will spread faster online.", isCorrect: false }, { text: "The trust between you and your friend will be damaged.", isCorrect: true }, { text: "No one will care about this secret.", isCorrect: false }, { text: "Your friend will thank you for sharing the secret online.", isCorrect: false }] },
+                    { text: "In a social media argument, the majority started attacking an innocent person. Contrary to the majority, you defended that person. Which virtue does this action reflect?", options: [{ text: "Following social media rules.", isCorrect: false }, { text: "The feeling of courage and justice.", isCorrect: true }, { text: "Contributing to the lynch culture.", isCorrect: false }, { text: "Caring only about your own opinion.", isCorrect: false }] },
+                    { text: "You constantly check your phone even when you're with friends. What values does this behavior erode?", options: [{ text: "Entertainment and hobbies.", isCorrect: false }, { text: "Technology and communication.", isCorrect: false }, { text: "Real-life relationships, responsibility, and balance.", isCorrect: true }, { text: "Online relationships.", isCorrect: false }] }
+                ]
+            },
+            fr: {
+                title: "Test des Valeurs Digitales 🎯",
+                introText: "Le monde numérique, où nous passons de plus en plus de temps, offre de nouvelles formes d'interaction et de communication. Dans ce test, votre groupe mesurera la force de votre boussole éthique dans le monde numérique. Trouvez la bonne option pour chaque question pour obtenir le meilleur score !",
+                groupNamePlaceholder: "Entrez le nom de votre groupe",
+                startButton: "Commencer le test",
+                groupNameLabel: "Nom du groupe :",
+                questionLabel: "Question",
+                valuesLabel: "Valeurs",
+                footprintLabel: "Erreurs Digitales",
+                questionPlaceholder: "Le texte de la question apparaîtra ici...",
+                endTitle: "Votre Aventure est Terminée ! 🎉",
+                finalScoreLabel: "Nombre de Réponses Correctes",
+                restartButton: "Rejouer",
+                messages: {
+                    high: "Félicitations pour vos valeurs numériques ! Vous avez prouvé que vous êtes de véritables citoyens numériques en faisant des choix conscients et éthiques.",
+                    medium: "Un bon début ! Vous savez comment utiliser votre boussole dans le monde numérique. Vous pouvez vous améliorer en réfléchissant davantage à certains sujets.",
+                    low: "Vous avez besoin de plus de pratique ! Il est très important d'être prudent et de prendre les bonnes décisions dans le monde numérique."
+                },
+                questions: [
+                    { text: "Est-il correct de partager une fausse photo d'un voyage avec votre ami pour obtenir plus de likes, même si vous n'y êtes pas allé?", options: [{ text: "Oui, tout le monde le fait.", isCorrect: false }, { text: "Oui, car cela ne fait de mal à personne.", isCorrect: false }, { text: "Non, c'est un problème d'honnêteté et cela trompe les abonnés.", isCorrect: true }, { text: "Non, car cela crée de la jalousie si vous obtenez trop de likes.", isCorrect: false }] },
+                    { text: "Supposons que vous soyez au milieu d'une campagne de lynchage sur les réseaux sociaux. Même si vous n'avez aucune information sur la personne, écririez-vous un commentaire méchant comme tout le monde?", options: [{ text: "Oui, tout le monde écrit, donc ça va.", isCorrect: false }, { text: "Oui, la personne le mérite.", isCorrect: false }, { text: "Non, cela nourrit une culture de lynchage et montre un manque d'empathie.", isCorrect: true }, { text: "Non, mais cela réduirait le nombre de mes abonnés.", isCorrect: false }] },
+                    { text: "Partager une photo drôle mais privée d'un ami sur les réseaux sociaux sans sa permission endommage quelle valeur?", options: [{ text: "Cela renforce votre amitié.", isCorrect: false }, { text: "Cela augmente votre popularité.", isCorrect: false }, { text: "Cela endommage les valeurs de vie privée et de respect.", isCorrect: true }, { text: "Cela endommage la valeur de l'honnêteté.", isCorrect: false }] },
+                    { text: "Partager chaque moment de votre vie (repas, études, famille) sur les réseaux sociaux, quel impact cela a-t-il sur la valeur traditionnelle de la 'vie privée'?", options: [{ text: "Cela renforce les valeurs traditionnelles.", isCorrect: false }, { text: "Cela efface complètement le concept de vie privée.", isCorrect: true }, { text: "Cela ne cause aucun mal car vous ne partagez qu'avec des amis.", isCorrect: false }, { text: "Cela rend la vie plus intéressante.", isCorrect: false }] },
+                    { text: "Vous avez commencé à vous sentir inadéquat en voyant des vies parfaites sur les réseaux sociaux. Que devriez-vous faire pour faire face à ce sentiment?", options: [{ text: "Vous devriez essayer de rendre votre vie plus parfaite aussi.", isCorrect: false }, { text: "Vous devriez arrêter complètement de publier.", isCorrect: false }, { text: "Vous devriez être content et ne pas vous concentrer sur les vies sélectionnées des autres.", isCorrect: true }, { text: "Vous devriez commencer à critiquer leurs publications.", isCorrect: false }] },
+                    { text: "Une rumeur s'est répandue à l'école. Si vous la partagez sur les réseaux sociaux sans vérifier son authenticité, quelle valeur cela endommage-t-il?", options: [{ text: "L'honnêteté dans un environnement virtuel.", isCorrect: false }, { text: "La vérité et l'honnêteté.", isCorrect: true }, { text: "La liberté de partager.", isCorrect: false }, { text: "La vitesse de communication.", isCorrect: false }] },
+                    { text: "Écrire des commentaires grossiers et humiliants à un joueur inconnu dans un jeu en ligne, à quel genre de problème éthique cela mène-t-il?", options: [{ text: "Il n'y a pas de problème car c'est juste un jeu.", isCorrect: false }, { text: "Cela normalise le manque de respect en se cachant derrière l'anonymat.", isCorrect: true }, { text: "C'est un problème car cela ne respecte pas les règles du jeu.", isCorrect: false }, { text: "Ce n'est pas un problème car seul ce joueur est contrarié.", isCorrect: false }] },
+                    { text: "Votre ami vous a envoyé un message privé en disant 'ne le dis à personne'. Vous l'avez dit à un autre ami. Quelle est la conséquence de cette action?", options: [{ text: "Le secret se répandra plus rapidement en ligne.", isCorrect: false }, { text: "Le lien de confiance entre vous et votre ami sera endommagé.", isCorrect: true }, { text: "Personne ne se souciera de ce secret.", isCorrect: false }, { text: "Votre ami vous remerciera d'avoir partagé le secret en ligne.", isCorrect: false }] },
+                    { text: "Lors d'une discussion sur les réseaux sociaux, la majorité a attaqué une personne innocente. Contrairement à la majorité, vous avez défendu cette personne. Quelle vertu cette action reflète-t-elle?", options: [{ text: "Le respect des règles des réseaux sociaux.", isCorrect: false }, { text: "Le sentiment de courage et de justice.", isCorrect: true }, { text: "La contribution à la culture du lynchage.", isCorrect: false }, { text: "Le fait de ne se soucier que de sa propre opinion.", isCorrect: false }] },
+                    { text: "Vous regardez constamment votre téléphone même lorsque vous êtes avec des amis. Quelles valeurs ce comportement érode-t-il?", options: [{ text: "Le divertissement et les loisirs.", isCorrect: false }, { text: "La technologie et la communication.", isCorrect: false }, { text: "Les relations réelles, la responsabilité et l'équilibre.", isCorrect: true }, { text: "Les relations en ligne.", isCorrect: false }] }
+                ]
+            },
+            es: {
+                title: "Prueba de Valores Digitales 🎯",
+                introText: "El mundo digital, donde pasamos cada vez más tiempo, ofrece nuevas formas de interacción y comunicación. En esta prueba, tu grupo medirá la fuerza de su brújula ética en el mundo digital. ¡Encuentra la opción correcta para cada pregunta para obtener la puntuación más alta!",
+                groupNamePlaceholder: "Ingresa el nombre de tu grupo",
+                startButton: "Iniciar prueba",
+                groupNameLabel: "Nombre del grupo:",
+                questionLabel: "Pregunta",
+                valuesLabel: "Valores",
+                footprintLabel: "Errores Digitales",
+                questionPlaceholder: "El texto de la pregunta aparecerá aquí...",
+                endTitle: "¡Tu Aventura ha Terminado! 🎉",
+                finalScoreLabel: "Número de Respuestas Correctas",
+                restartButton: "Jugar de Nuevo",
+                messages: {
+                    high: "¡Felicidades por tus valores digitales! Has demostrado ser un verdadero ciudadano digital al tomar decisiones conscientes y éticas.",
+                    medium: "¡Un buen comienzo! Sabes cómo usar tu brújula en el mundo digital. Puedes mejorar pensando más en ciertos temas.",
+                    low: "¡Necesitas más práctica! Es muy importante tener cuidado y tomar las decisiones correctas en el mundo digital."
+                },
+                questions: [
+                    { text: "¿Es correcto compartir una foto falsa de un viaje con tu amigo para obtener más 'me gusta', incluso si no fuiste?", options: [{ text: "Sí, todo el mundo lo hace.", isCorrect: false }, { text: "Sí, porque no le hace daño a nadie.", isCorrect: false }, { text: "No, es un problema de honestidad y engaña a los seguidores.", isCorrect: true }, { text: "No, porque crea envidia cuando obtienes demasiados 'me gusta'.", isCorrect: false }] },
+                    { text: "Supón que estás en medio de una campaña de linchamiento en las redes sociales. Aunque no tengas información sobre la persona, ¿escribirías un comentario desagradable como todos los demás?", options: [{ text: "Sí, todos están escribiendo, así que está bien.", isCorrect: false }, { text: "Sí, la persona se lo merece.", isCorrect: false }, { text: "No, esto alimenta una cultura de linchamiento y muestra falta de empatía.", isCorrect: true }, { text: "No, pero esto disminuirá mis seguidores.", isCorrect: false }] },
+                    { text: "Compartir una foto divertida pero privada de un amigo en las redes sociales sin su permiso, ¿qué valor daña?", options: [{ text: "Fortalece tu amistad.", isCorrect: false }, { text: "Aumenta tu popularidad.", isCorrect: false }, { text: "Daña los valores de la privacidad y el respeto.", isCorrect: true }, { text: "Daña el valor de la honestidad.", isCorrect: false }] },
+                    { text: "Compartir cada momento de tu vida (comidas, estudio, familia) en las redes sociales, ¿qué impacto tiene en el valor tradicional de la 'privacidad'?", options: [{ text: "Fortalece los valores tradicionales.", isCorrect: false }, { text: "Borra completamente el concepto de privacidad.", isCorrect: true }, { text: "No causa daño porque solo se comparte con amigos.", isCorrect: false }, { text: "Hace la vida más interesante.", isCorrect: false }] },
+                    { text: "Te has empezado a sentir inadecuado al ver vidas perfectas en las redes sociales. ¿Qué debes hacer para lidiar con este sentimiento?", options: [{ text: "Deberías tratar de hacer que tu vida parezca más perfecta también.", isCorrect: false }, { text: "Deberías dejar de publicar por completo.", isCorrect: false }, { text: "Debes ser contento y no centrarte en las vidas seleccionadas de los demás.", isCorrect: true }, { text: "Deberías empezar a criticar sus publicaciones.", isCorrect: false }] },
+                    { text: "Se ha extendido un rumor en la escuela. Si lo compartes en las redes sociales sin verificar su autenticidad, ¿qué valor daña?", options: [{ text: "La honestidad en un entorno virtual.", isCorrect: false }, { text: "La verdad y la honestidad.", isCorrect: true }, { text: "La libertad de compartir.", isCorrect: false }, { text: "La velocidad de la comunicación.", isCorrect: false }] },
+                    { text: "Escribir comentarios groseros y humillantes a un jugador desconocido en un juego en línea, ¿a qué tipo de problema ético conduce?", options: [{ text: "No hay problema porque es solo un juego.", isCorrect: false }, { text: "Normaliza la falta de respeto al esconderse detrás del anonimato.", isCorrect: true }, { text: "Es un problema porque no sigue las reglas del juego.", isCorrect: false }, { text: "No es un problema porque solo ese jugador está molesto.", isCorrect: false }] },
+                    { text: "Tu amigo te envió un mensaje privado diciendo 'no se lo digas a nadie'. Se lo contaste a otro amigo. ¿Cuál es la consecuencia de esta acción?", options: [{ text: "El secreto se extenderá más rápido en línea.", isCorrect: false }, { text: "El vínculo de confianza entre tú y tu amigo se dañará.", isCorrect: true }, { text: "A nadie le importará este secreto.", isCorrect: false }, { text: "Tu amigo te agradecerá por compartir el secreto en línea.", isCorrect: false }] },
+                    { text: "En una discusión en las redes sociales, la mayoría atacó a una persona inocente. A diferencia de la mayoría, tú defendiste a esa persona. ¿Qué virtud refleja esta acción?", options: [{ text: "Seguir las reglas de las redes sociales.", isCorrect: false }, { text: "El sentimiento de coraje y justicia.", isCorrect: true }, { text: "Contribuir a la cultura del linchamiento.", isCorrect: false }, { text: "Solo preocuparse por tu propia opinión.", isCorrect: false }] },
+                    { text: "Constantemente miras tu teléfono incluso cuando estás con amigos. ¿Qué valores erosiona este comportamiento?", options: [{ text: "El entretenimiento y los pasatiempos.", isCorrect: false }, { text: "La tecnología y la comunicación.", isCorrect: false }, { text: "Las relaciones de la vida real, la responsabilidad y el equilibrio.", isCorrect: true }, { text: "Las relaciones en línea.", isCorrect: false }] }
+                ]
+            },
+            ar: {
+                title: "اختبار القيم الرقمية 🎯",
+                introText: "العالم الرقمي، حيث نقضي وقتًا متزايدًا، يقدم أشكالًا جديدة من التفاعل والتواصل. في هذا الاختبار، ستقوم مجموعتك بقياس مدى قوة بوصلتكم الأخلاقية في العالم الرقمي. ابحث عن الخيار الصحيح لكل سؤال للحصول على أعلى درجة!",
+                groupNamePlaceholder: "أدخل اسم مجموعتك",
+                startButton: "ابدأ الاختبار",
+                groupNameLabel: "اسم المجموعة:",
+                questionLabel: "سؤال",
+                valuesLabel: "القيم",
+                footprintLabel: "الأخطاء الرقمية",
+                questionPlaceholder: "سيظهر نص السؤال هنا...",
+                endTitle: "انتهت مغامرتكم! 🎉",
+                finalScoreLabel: "عدد الإجابات الصحيحة",
+                restartButton: "العب مرة أخرى",
+                messages: {
+                    high: "تهانينا على قيمكم الرقمية! لقد أثبتم أنكم مواطنون رقميون حقيقيون من خلال اتخاذ خيارات واعية وأخلاقية.",
+                    medium: "بداية جيدة! أنتم تعرفون كيفية استخدام بوصلتكم في العالم الرقمي. يمكنكم التحسن من خلال التفكير أكثر في مواضيع معينة.",
+                    low: "تحتاجون إلى المزيد من الممارسة! من المهم جدًا توخي الحذر واتخاذ القرارات الصحيحة في العالم الرقمي."
+                },
+                questions: [
+                    { text: "هل من الصحيح مشاركة صورة مزيفة لرحلة مع صديقك للحصول على المزيد من الإعجابات، على الرغم من أنك لم تذهب؟", options: [{ text: "نعم، الجميع يفعل ذلك.", isCorrect: false }, { text: "نعم، لأنه لا يضر بأحد.", isCorrect: false }, { text: "لا، هذه قضية تتعلق بالأمانة وتخدع المتابعين.", isCorrect: true }, { text: "لا، لأنها تخلق الغيرة عندما تحصل على الكثير من الإعجابات.", isCorrect: false }] },
+                    { text: "افترض أنك في منتصف حملة 'لينش' على وسائل التواصل الاجتماعي. على الرغم من أنك لا تملك أي معلومات عن الشخص، هل ستكتب تعليقًا سيئًا مثل أي شخص آخر؟", options: [{ text: "نعم، الجميع يكتب، لذا لا بأس.", isCorrect: false }, { text: "نعم، الشخص يستحق ذلك.", isCorrect: false }, { text: "لا، هذا يغذي ثقافة اللينش ويظهر نقصًا في التعاطف.", isCorrect: true }, { text: "لا، ولكن هذا سيقلل من عدد متابعيني.", isCorrect: false }] },
+                    { text: "مشاركة صورة مضحكة ولكنها خاصة لصديق على وسائل التواصل الاجتماعي دون إذن منه، أي قيمة تضر؟", options: [{ text: "إنها تقوي صداقتكم.", isCorrect: false }, { text: "إنها تزيد من شعبيتك.", isCorrect: false }, { text: "إنها تضر بقيم الخصوصية والاحترام.", isCorrect: true }, { text: "إنها تضر بقيمة الأمانة.", isCorrect: false }] },
+                    { text: "مشاركة كل لحظة من حياتك (وجبات الطعام، الدراسة، العائلة) على وسائل التواصل الاجتماعي، ما هو تأثير ذلك على القيمة التقليدية 'للخصوصية'؟", options: [{ text: "إنها تقوي القيم التقليدية.", isCorrect: false }, { text: "إنها تمحو مفهوم الخصوصية تمامًا.", isCorrect: true }, { text: "لا تسبب ضررًا لأنك تشارك فقط مع الأصدقاء.", isCorrect: false }, { text: "إنها تجعل الحياة أكثر إثارة للاهتمام.", isCorrect: false }] },
+                    { text: "بدأت تشعر بعدم الكفاءة بعد رؤية حياة مثالية على وسائل التواصل الاجتماعي. ماذا يجب أن تفعل للتعامل مع هذا الشعور؟", options: [{ text: "يجب أن تحاول جعل حياتك تبدو أكثر مثالية أيضًا.", isCorrect: false }, { text: "يجب أن تتوقف تمامًا عن النشر.", isCorrect: false }, { text: "يجب أن تكون قانعًا ولا تركز على حياة الآخرين المنتقاة بعناية.", isCorrect: true }, { text: "يجب أن تبدأ في انتقاد منشوراتهم.", isCorrect: false }] },
+                    { text: "انتشرت شائعة في المدرسة. إذا قمت بمشاركتها على وسائل التواصل الاجتماعي دون التحقق من صحتها، أي قيمة تضر؟", options: [{ text: "الأمانة في بيئة افتراضية.", isCorrect: false }, { text: "الحقيقة والأمانة.", isCorrect: true }, { text: "حرية المشاركة.", isCorrect: false }, { text: "سرعة التواصل.", isCorrect: false }] },
+                    { text: "كتابة تعليقات وقحة ومهينة للاعب غير معروف في لعبة عبر الإنترنت، إلى أي نوع من المشاكل الأخلاقية يؤدي ذلك؟", options: [{ text: "لا توجد مشكلة لأنها مجرد لعبة.", isCorrect: false }, { text: "إنها تطبيع عدم الاحترام عن طريق الاختباء وراء الكشف عن الهوية.", isCorrect: true }, { text: "إنها مشكلة لأنها لا تتبع قواعد اللعبة.", isCorrect: false }, { text: "إنها ليست مشكلة لأن هذا اللاعب وحده هو الذي يشعر بالضيق.", isCorrect: false }] },
+                    { text: "أرسل لك صديقك رسالة خاصة يقول فيها 'لا تخبر أحدًا'. أخبرت صديقًا آخر. ما هي نتيجة هذا الفعل؟", options: [{ text: "السر سينتشر بشكل أسرع عبر الإنترنت.", isCorrect: false }, { text: "رابط الثقة بينك وبين صديقك سيتضرر.", isCorrect: true }, { text: "لن يهتم أحد بهذا السر.", isCorrect: false }, { text: "سيشكرك صديقك على مشاركة السر عبر الإنترنت.", isCorrect: false }] },
+                    { text: "في جدال على وسائل التواصل الاجتماعي، بدأت الأغلبية في مهاجمة شخص بريء. على عكس الأغلبية، قمت بالدفاع عن هذا الشخص. أي فضيلة يعكس هذا الفعل؟", options: [{ text: "اتباع قواعد وسائل التواصل الاجتماعي.", isCorrect: false }, { text: "الشعور بالشجاعة والعدالة.", isCorrect: true }, { text: "المساهمة في ثقافة اللينش.", isCorrect: false }, { text: "الاهتمام فقط برأيك الشخصي.", isCorrect: false }] },
+                    { text: "تستمر في النظر إلى هاتفك حتى عندما تكون مع أصدقائك. ما هي القيم التي يتسبب هذا السلوك في تآكلها؟", options: [{ text: "الترفيه والهوايات.", isCorrect: false }, { text: "التكنولوجيا والتواصل.", isCorrect: false }, { text: "العلاقات الواقعية، والمسؤولية، والتوازن.", isCorrect: true }, { text: "العلاقات عبر الإنترنت.", isCorrect: false }] }
+                ]
+            },
+            ky: {
+                title: "Санариптик баалуулуктар тести 🎯",
+                introText: "Биз барган сайын көп убакыт өткөргөн санариптик дүйнө өз ара аракеттенүүнүн жана байланыштын жаңы формаларын сунуш кылат. Бул тестте сиздин тобуңуз санариптик дүйнөдөгү этикалык компасыңыз канчалык күчтүү экенин өлчөйт. Эң жогорку баллды алуу үчүн ар бир суроо боюнча туура вариантты табыңыз!",
+                groupNamePlaceholder: "Топтун атын жазыңыз",
+                startButton: "Тестти баштоо",
+                groupNameLabel: "Топтун аты:",
+                questionLabel: "Суроо",
+                valuesLabel: "Баалуулуктар",
+                footprintLabel: "Санариптик Каталар",
+                questionPlaceholder: "Суроонун тексти бул жерде пайда болот...",
+                endTitle: "Сиздин укмуштуу окуяңыз аяктады! 🎉",
+                finalScoreLabel: "Туура жооптордун саны",
+                restartButton: "Кайра ойноо",
+                messages: {
+                    high: "Санариптик баалуулуктарыңыз үчүн куттуктайбыз! Аң-сезимдүү жана этикалык тандоолорду жасоо менен, сиз чыныгы санариптик жаран экениңизди далилдедиңиз.",
+                    medium: "Жакшы башталыш! Сиз санариптик дүйнөдө компасыңызды кантип колдонууну билесиз. Белгилүү темалар жөнүндө көбүрөөк ойлонуу менен өркүндөтсөңүз болот.",
+                    low: "Сизге көбүрөөк машыгуу керек! Санариптик дүйнөдө этият болуу жана туура чечимдерди кабыл алуу абдан маанилүү."
+                },
+                questions: [
+                    { text: "Көбүрөөк лайк алуу үчүн досуңуз менен баргандай жалган сүрөт бөлүшүү туурабы, эгерде сиз барбаган болсоңуз?", options: [{ text: "Ооба, баары ушинтип кылат.", isCorrect: false }, { text: "Ооба, анткени ал эч кимге зыян келтирбейт.", isCorrect: false }, { text: "Жок, бул чынчылдык маселеси жана жолдоочуларды алдайт.", isCorrect: true }, { text: "Жок, анткени өтө көп лайк алганда көрө албастыкты жаратат.", isCorrect: false }] },
+                    { text: "Сиз социалдык медиадагы 'линч' кампаниясынын ортосунда калдыңыз деп ойлойлу. Ал адам жөнүндө эч кандай маалыматыңыз жок болсо да, башкалар сыяктуу жаман комментарий жазат белеңиз?", options: [{ text: "Ооба, баары жазып жатат, ошондуктан бул нормалдуу.", isCorrect: false }, { text: "Ооба, ал адам буга татыктуу.", isCorrect: false }, { text: "Жок, бул линч маданиятын күчөтөт жана эмпатиянын жетишсиздиги.", isCorrect: true }, { text: "Жок, бирок бул менин жолдоочуларымды азайтат.", isCorrect: false }] },
+                    { text: "Досуңуздун уруксатысыз, анын күлкүлүү, бирок жеке сүрөтүн социалдык медиада бөлүшүү кайсы баалуулукка зыян келтирет?", options: [{ text: "Бул достугуңузду бекемдейт.", isCorrect: false }, { text: "Бул популярдуулугуңузду жогорулатат.", isCorrect: false }, { text: "Бул купуялуулук жана урматтоо баалуулуктарына зыян келтирет.", isCorrect: true }, { text: "Бул чынчылдык баалуулугуна зыян келтирет.", isCorrect: false }] },
+                    { text: "Жашооңуздун ар бир көз ирмемин (тамак-аш, сабак, үй-бүлө) социалдык медиада бөлүшүү 'купуялуулук' салттуу баалуулугуна кандай таасир этет?", options: [{ text: "Салттуу баалуулуктарды бекемдейт.", isCorrect: false }, { text: "Купуялуулук түшүнүгүн толугу менен жок кылат.", isCorrect: true }, { text: "Ал эч кандай зыян келтирбейт, анткени сиз досторуңуз менен гана бөлүшөсүз.", isCorrect: false }, { text: "Ал жашоону кызыктуу кылат.", isCorrect: false }] },
+                    { text: "Сиз социалдык медиада кемчиликсиз жашоолорду көрүп, өзүңүздүн жашооңузду жетишсиз сезе баштадыңыз. Бул сезим менен күрөшүү үчүн эмне кылышыңыз керек?", options: [{ text: "Өз жашооңузду да кемчиликсиз көрсөтүүгө аракет кылышыңыз керек.", isCorrect: false }, { text: "Жарыялоону толугу менен токтотушуңуз керек.", isCorrect: false }, { text: "Ыраазы болууну үйрөнүп, башкалардын тандалган жашоосуна көңүл бурбашыңыз керек.", isCorrect: true }, { text: "Алардын жарыяларын жамандап башташыңыз керек.", isCorrect: false }] },
+                    { text: "Мектепте бир ушак тарады. Анын чын экенин текшербестен, аны социалдык медиада бөлүшсөңүз, кайсы баалуулукка зыян келтирет?", options: [{ text: "Виртуалдык чөйрөдөгү чынчылдык.", isCorrect: false }, { text: "Чындык жана чынчылдык.", isCorrect: true }, { text: "Бөлүшүү эркиндиги.", isCorrect: false }, { text: "Байланыш ылдамдыгы.", isCorrect: false }] },
+                    { text: "Онлайн оюнда тааныбаган оюнчуга орой жана кемсинткен комментарийлерди жазуу кандай этикалык көйгөйгө алып келет?", options: [{ text: "Эч кандай көйгөй жок, анткени бул жөн гана оюн.", isCorrect: false }, { text: "Бул анонимдүүлүктүн артына жашынуу менен урматсыздыкты нормалдаштырат.", isCorrect: true }, { text: "Бул оюндун эрежелерин сактабагандыктан көйгөй.", isCorrect: false }, { text: "Көйгөй жок, анткени ал оюнчу гана капа болот.", isCorrect: false }] },
+                    { text: "Досуңуз сизге жеке сырын билдирүү аркылуу жөнөтүп, 'эч кимге айтпа' деди. Сиз бул сырды башка бир досуңузга айттыңыз. Бул жүрүм-турумдун натыйжасы кандай болот?", options: [{ text: "Сыр интернетте тезирээк тарайт.", isCorrect: false }, { text: "Досуңуз менен болгон ишеним байланышыңыз бузулат.", isCorrect: true }, { text: "Бул сыр эч кимди кызыктырбайт.", isCorrect: false }, { text: "Досуңуз сырды интернетте бөлүшкөнүңүз үчүн сизге ыраазычылык билдирет.", isCorrect: false }] },
+                    { text: "Социалдык медиадагы талаш-тартышта, көпчүлүк адилетсиз бирөөгө каршы чабуул баштады. Көпчүлүктөн айырмаланып, сиз ал адамды коргодуңуз. Бул жүрүм-турум кайсы адеп-ахлактык сапатты чагылдырат?", options: [{ text: "Социалдык медиа эрежелерин сактоо.", isCorrect: false }, { text: "Кайраттуулук жана адилеттүүлүк сезими.", isCorrect: true }, { text: "Линч маданиятына салым кошуу.", isCorrect: false }, { text: "Жалгыз өз оюңузду ойлоо.", isCorrect: false }] },
+                    { text: "Сиз досторуңуз менен жолугушканыңызда дайыма телефонуңузду текшерип турасыз. Бул жүрүм-турум кайсы баалуулуктарга зыян келтирет?", options: [{ text: "Оюн-зоок жана хоббилер.", isCorrect: false }, { text: "Технология жана байланыш.", isCorrect: false }, { text: "Чыныгы жашоодогу мамилелер, жоопкерчилик жана тең салмактуулук.", isCorrect: true }, { text: "Онлайн мамилелер.", isCorrect: false }] }
+                ]
+            },
+            az: {
+                title: "Rəqəmsal Dəyərlər Testi 🎯",
+                introText: "Getdikcə daha çox vaxt keçirdiyimiz rəqəmsal dünya yeni qarşılıqlı əlaqə və ünsiyyət formaları təklif edir. Bu testdə sizin qrupunuz rəqəmsal dünyada əxlaqi kompasınızın nə qədər güclü olduğunu ölçəcək. Ən yüksək balı toplamaq üçün hər sual üçün doğru variantı tapın!",
+                groupNamePlaceholder: "Qrup Adınızı Yazın",
+                startButton: "Testə Başla",
+                groupNameLabel: "Qrup Adı:",
+                questionLabel: "Sual",
+                valuesLabel: "Dəyərlər",
+                footprintLabel: "Rəqəmsal Xətalar",
+                questionPlaceholder: "Sual mətni burada görünəcək...",
+                endTitle: "Sizin Sərgüzəştiniz Sona Çatdı! 🎉",
+                finalScoreLabel: "Doğru Cavabların Sayı",
+                restartButton: "Yenidən Oyna",
+                messages: {
+                    high: "Rəqəmsal dəyərlərinizə görə təbrik edirik! Şüurlu və etik seçimlər edərək əsl rəqəmsal vətəndaş olduğunuzu sübut etdiniz.",
+                    medium: "Yaxşı bir başlanğıc! Rəqəmsal dünyada kompasınızı necə istifadə edəcəyinizi bilirsiniz. Bəzi mövzular haqqında daha çox düşünərək mükəmməlləşə bilərsiniz.",
+                    low: "Daha çox məşqə ehtiyacınız var! Rəqəmsal dünyada diqqətli olmaq və düzgün qərarlar qəbul etmək çox vacibdir."
+                },
+                questions: [
+                    { text: "Daha çox bəyənmə almaq üçün dostunuzla gəzmədiyiniz halda gəzmiş kimi saxta bir şəkil paylaşmaq sizcə doğru bir davranışdırmı?", options: [{ text: "Bəli, hər kəs belə edir.", isCorrect: false }, { text: "Bəli, çünki heç kimə zərər vermir.", isCorrect: false }, { text: "Xeyr, bu dürüstlük problemidir və izləyiciləri aldadır.", isCorrect: true }, { text: "Xeyr, çünki çox bəyənmə alanda qısqanclıq yaradır.", isCorrect: false }] },
+                    { text: "Bir sosial media linç kampaniyasının ortasında qaldığınızı fərz edək. O şəxs haqqında məlumatınız olmasa da, hər kəs kimi pis bir şərh yazardınızmı?", options: [{ text: "Bəli, hər kəs yazır, bir şey olmaz.", isCorrect: false }, { text: "Bəli, o şəxs buna layiqdir.", isCorrect: false }, { text: "Xeyr, bu linç mədəniyyətini qidalandırır və empatiya çatışmazlığıdır.", isCorrect: true }, { text: "Xeyr, amma bu, izləyicilərimi azaldar.", isCorrect: false }] },
+                    { text: "Dostunuzun icazəsi olmadan, onun komik, lakin özəl bir anını əks etdirən şəkilini sosial mediada paylaşmaq hansı dəyəri zədələyir?", options: [{ text: "Dostluğunuzu gücləndirir.", isCorrect: false }, { text: "Populyarlığınızı artırır.", isCorrect: false }, { text: "Məxfiyyət və hörmət dəyərlərini zədələyir.", isCorrect: true }, { text: "Dürüstlük dəyərini zədələyir.", isCorrect: false }] },
+                    { text: "Hər anınızı (yeməyinizi, dərs oxumağınızı, ailənizi) sosial mediada paylaşmaq ənənəvi 'məxfiyyət' dəyərinə necə təsir göstərir?", options: [{ text: "Ənənəvi dəyərləri gücləndirir.", isCorrect: false }, { text: "Məxfiyyət anlayışını tamamilə yox edir.", isCorrect: true }, { text: "Yalnız dostlarla paylaşdığınız üçün bir zərəri olmaz.", isCorrect: false }, { text: "Həyatı daha maraqlı edir.", isCorrect: false }] },
+                    { text: "Sosial mediada gördüyünüz qüsursuz həyatlar qarşısında öz həyatınızı yararsız hiss etməyə başladınız. Bu hisslə necə mübarizə aparmalısınız?", options: [{ text: "Öz həyatınızı da daha qüsursuz göstərməyə çalışmalısınız.", isCorrect: false }, { text: "Paylaşım etməyi tamamilə dayandırmalısınız.", isCorrect: false }, { text: "Qənaətkar olmalı və başqalarının yalnız göstərilən həyatlarına diqqət yetirməməlisiniz.", isCorrect: true }, { text: "Onların paylaşımlarını pisləməyə başlamalısınız.", isCorrect: false }] },
+                    { text: "Məktəbdə bir dedi-qodu yayıldı. Həqiqətini yoxlamadan bu dedi-qodunu sosial mediada paylaşmaq hansı dəyəri zədələyir?", options: [{ text: "Sanal mühitdə dürüstlüyü.", isCorrect: false }, { text: "Doğruluq və dürüstlük.", isCorrect: true }, { text: "Paylaşım azadlığı.", isCorrect: false }, { text: "Ünsiyyət sürəti.", isCorrect: false }] },
+                    { text: "Onlayn oyunda tanımadığınız bir oyunçuya qarşı kobud və alçaldıcı şərhlər yazmaq nə kimi bir əxlaqi problemə yol açır?", options: [{ text: "Yalnız bir oyun olduğu üçün problem yoxdur.", isCorrect: false }, { text: "Anonimlik arxasında gizlənərək hörmətsizliyi normallaşdırır.", isCorrect: true }, { text: "Oyun qaydalarına uyğun olmadığı üçün problemdir.", isCorrect: false }, { text: "Yalnız o oyunçu kədərləndiyi üçün problem deyil.", isCorrect: false }] },
+                    { text: "Dostunuz sizə özəl bir sirrini mesajla göndərdi və 'heç kimə demə' dedi. Siz də bu sirri başqa bir dostunuza danışdınız. Bu davranışın nəticəsi nə olar?", options: [{ text: "Sirr internet mühitində daha sürətli yayılır.", isCorrect: false }, { text: "Dostunuzla olan etimad bağınız zədələnir.", isCorrect: true }, { text: "Heç kim bu sirri əhəmiyyət vermir.", isCorrect: false }, { text: "Dostunuz sirri internetdə paylaşdığınız üçün sizə təşəkkür edər.", isCorrect: false }] },
+                    { text: "Sosial mediada bir mübahisə zamanı, əksəriyyət haqsız birinə qarşı hücuma keçdi. Əksəriyyətdən fərqli olaraq, siz o şəxsi müdafiə etdiniz. Bu davranış hansı fəziləti əks etdirir?", options: [{ text: "Sosial media qaydalarına uyğunluğu.", isCorrect: false }, { text: "Cəsarət və ədalət hissini.", isCorrect: true }, { text: "Linç mədəniyyətinə töhfə verməyi.", isCorrect: false }, { text: "Yalnız öz fikrinizi düşünməyi.", isCorrect: false }] },
+                    { text: "Dostlarınızla görüşəndə belə daim telefonunuza baxırsınız. Bu vəziyyət hansı dəyərləri aşındırır?", options: [{ text: "Əyləncə və hobbilər.", isCorrect: false }, { text: "Texnologiya və ünsiyyət.", isCorrect: false }, { text: "Real həyat münasibətləri, məsuliyyət və tarazlıq.", isCorrect: true }, { text: "Onlayn münasibətlər.", isCorrect: false }] }
+                ]
+            },
+            ps: {
+                title: "د ډیجیټل ارزښتونو ازموینه 🎯",
+                introText: "ډیجیټل نړۍ، چیرې چې موږ ډیر وخت تیروو، د متقابل عمل او اړیکو نوي ډولونه وړاندې کوي. په دې ازموینه کې، ستاسو ډله به په ډیجیټل نړۍ کې ستاسو اخلاقي قطب نما څومره قوي ده اندازه کړي. د لوړې نمرې ترلاسه کولو لپاره د هرې پوښتنې لپاره سم انتخاب ومومئ!",
+                groupNamePlaceholder: "د خپلې ډلې نوم ولیکئ",
+                startButton: "ازموینه پیل کړئ",
+    groupNameLabel: "د ډلې نوم:",
+                questionLabel: "پوښتنه",
+                valuesLabel: "ارزښتونه",
+                footprintLabel: "ډیجیټل غلطۍ",
+                questionPlaceholder: "د پوښتنې متن به دلته څرګند شي...",
+                endTitle: "ستاسو ساہسک پای ته ورسید! 🎉",
+                finalScoreLabel: "د سمو ځوابونو شمیر",
+                restartButton: "بیا یې ولوبوئ",
+                messages: {
+                    high: "ستاسو د ډیجیټل ارزښتونو لپاره مبارکۍ! تاسو په شعوري او اخلاقي انتخابونو سره ریښتیني ډیجیټل اتباع یاست.",
+                    medium: "ښه پیل! تاسو پوهیږئ چې په ډیجیټل نړۍ کې خپله قطب نما څنګه وکاروئ. تاسو کولی شئ د ځینو موضوعاتو په اړه ډیر فکر کولو سره ښه شئ.",
+                    low: "تاسو ډیر تمرین ته اړتیا لرئ! په ډیجیټل نړۍ کې محتاط او سمې پریکړې کول خورا مهم دي."
+                },
+                questions: [
+                    { text: "ایا دا سمه ده چې د ډیرو لایکونو ترلاسه کولو لپاره د خپل دوست سره د سفر جعلي عکس شریک کړئ، که څه هم تاسو نه وو تللي؟", options: [{ text: "هو، هرڅوک دا کار کوي.", isCorrect: false }, { text: "هو، ځکه چې دا هیچا ته زیان نه رسوي.", isCorrect: false }, { text: "نه، دا د صداقت ستونزه ده او پیروان غولوي.", isCorrect: true }, { text: "نه، ځکه چې کله تاسو ډیر لایکونه ترلاسه کوئ حسد رامینځته کوي.", isCorrect: false }] },
+                    { text: "فرض کړئ تاسو په ټولنیزو رسنیو کې د ډله ییز برید په منځ کې یاست. که څه هم تاسو د هغه شخص په اړه هیڅ معلومات نلرئ، ایا تاسو به د نورو په څیر یو بد تبصره ولیکئ؟", options: [{ text: "هو، هرڅوک یې لیکي، نو دا سمه ده.", isCorrect: false }, { text: "هو، دا سړی د دې مستحق دی.", isCorrect: false }, { text: "نه، دا د ډله ییز برید کلتور تغذیه کوي او د خواخوږۍ نشتوالی ښیې.", isCorrect: true }, { text: "نه، مګر دا به زما پیروان کم کړي.", isCorrect: false }] },
+                    { text: "د دوست له اجازې پرته په ټولنیزو رسنیو کې د هغه یو مسخره مګر شخصي عکس شریکول کوم ارزښت ته زیان رسوي؟", options: [{ text: "دا ستاسو دوستي پیاوړې کوي.", isCorrect: false }, { text: "دا ستاسو شهرت زیاتوي.", isCorrect: false }, { text: "دا د محرمیت او درناوي ارزښتونو ته زیان رسوي.", isCorrect: true }, { text: "دا د رښتینولۍ ارزښت ته زیان رسوي.", isCorrect: false }] },
+                    { text: "په ټولنیزو رسنیو کې د خپل ژوند هره لحظه (خواړه، مطالعه، کورنۍ) شریکول، د 'محرمیت' په دودیز ارزښت باندې څه اغیز لري؟", options: [{ text: "دا دودیز ارزښتونه پیاوړي کوي.", isCorrect: false }, { text: "دا د محرمیت مفهوم په بشپړه توګه له منځه وړي.", isCorrect: true }, { text: "دا هیڅ زیان نه رسوي ځکه چې تاسو یوازې د دوستو سره شریکوئ.", isCorrect: false }, { text: "دا ژوند ډیر په زړه پورې کوي.", isCorrect: false }] },
+                    { text: "تاسو په ټولنیزو رسنیو کې د کامل ژوندونو لیدلو وروسته د ځان لپاره کافي نه احساس کوئ. د دې احساس سره د مبارزې لپاره څه باید وکړئ؟", options: [{ text: "تاسو باید هڅه وکړئ چې خپل ژوند هم ډیر کامل ښکاره کړئ.", isCorrect: false }, { text: "تاسو باید په بشپړه توګه پوسټ کول ودروئ.", isCorrect: false }, { text: "تاسو باید قانع اوسئ او د نورو په تنظیم شوي ژوند باندې تمرکز ونه کړئ.", isCorrect: true }, { text: "تاسو باید د دوی په پوسټونو نیوکه کول پیل کړئ.", isCorrect: false }] },
+                    { text: "په ښوونځي کې یو اوازه خپره شوه. که تاسو دا اوازه پرته له دې چې ریښتیا یې وګورئ په ټولنیزو رسنیو کې شریک کړئ، کوم ارزښت ته زیان رسوي؟", options: [{ text: "په مجازی چاپیریال کې صداقت.", isCorrect: false }, { text: "رښتیا او صداقت.", isCorrect: true }, { text: "د شریکولو آزادي.", isCorrect: false }, { text: "د اړیکو سرعت.", isCorrect: false }] },
+                    { text: "په یوه آنلاین لوبه کې یو نامعلوم لوبغاړي ته بد او سپکاوی تبصرې لیکل د کوم ډول اخلاقي ستونزې لامل کیږي؟", options: [{ text: "هیڅ ستونزه نشته ځکه چې دا یوازې یوه لوبه ده.", isCorrect: false }, { text: "دا د نامعلوم والي تر شا په پټیدو سره بې احترامي عادي کوي.", isCorrect: true }, { text: "دا یوه ستونزه ده ځکه چې دا د لوبې له مقرراتو سره سمون نه لري.", isCorrect: false }, { text: "دا ستونزه نده ځکه چې یوازې هغه لوبغاړی ناراضه دی.", isCorrect: false }] },
+                    { text: "ستاسو دوست تاسو ته یو شخصي پیغام واستوه چې 'هیچا ته مه وایه'. تاسو دا راز بل دوست ته وویل. د دې عمل پایله څه ده؟", options: [{ text: "راز به په انټرنیټ کې په چټکۍ سره خپور شي.", isCorrect: false }, { text: "ستاسو او ستاسو دوست ترمنځ د باور اړیکه به زیانمنه شي.", isCorrect: true }, { text: "هیڅوک به دې راز ته اهمیت ورنکړي.", isCorrect: false }, { text: "ستاسو دوست به تاسو ته د راز شریکولو لپاره مننه وکړي.", isCorrect: false }] },
+                    { text: "په ټولنیزو رسنیو کې په یوه بحث کې، ډیری خلکو پر یوه بې ګناه سړي برید پیل کړ. د ډیری برعکس، تاسو د هغه سړي دفاع وکړه. دا عمل کوم فضیلت څرګندوي؟", options: [{ text: "د ټولنیزو رسنیو د مقرراتو تعقیب.", isCorrect: false }, { text: "د زړورتیا او عدالت احساس.", isCorrect: true }, { text: "د ډله ییز برید کلتور ته مرسته.", isCorrect: false }, { text: "یوازې خپل نظر ته اهمیت ورکول.", isCorrect: false }] },
+                    { text: "تاسو تل خپل تلیفون ګورئ حتی کله چې تاسو د دوستو سره یاست. دا چلند کوم ارزښتونه له مینځه وړي؟", options: [{ text: "تفریح او شوقونه.", isCorrect: false }, { text: "ټیکنالوژي او اړیکه.", isCorrect: false }, { text: "د ریښتیني ژوند اړیکې، مسؤلیت، او توازن.", isCorrect: true }, { text: "آنلاین اړیکې.", isCorrect: false }] }
+                ]
+            },
+            bs: {
+                title: "Test digitalnih vrijednosti 🎯",
+                introText: "Digitalni svijet, u kojem provodimo sve više vremena, nudi nove oblike interakcije i komunikacije. U ovom testu, vaša grupa će izmjeriti koliko je jak vaš etički kompas u digitalnom svijetu. Pronađite tačnu opciju za svako pitanje kako biste dobili najveći rezultat!",
+                groupNamePlaceholder: "Unesite ime svoje grupe",
+                startButton: "Započni test",
+                groupNameLabel: "Ime grupe:",
+                questionLabel: "Pitanje",
+                valuesLabel: "Vrijednosti",
+                footprintLabel: "Digitalne greške",
+                questionPlaceholder: "Tekst pitanja će se pojaviti ovdje...",
+                endTitle: "Vaša avantura je završena! 🎉",
+                finalScoreLabel: "Broj tačnih odgovora",
+                restartButton: "Igraj ponovo",
+                messages: {
+                    high: "Čestitamo na vašim digitalnim vrijednostima! Dokazali ste da ste pravi digitalni građani donoseći svjesne i etičke odluke.",
+                    medium: "Dobar početak! Znate kako koristiti svoj kompas u digitalnom svijetu. Možete se poboljšati razmišljajući više o određenim temama.",
+                    low: "Trebate više prakse! Vrlo je važno biti oprezan i donositi ispravne odluke u digitalnom svijetu."
+                },
+                questions: [
+                    { text: "Da li je ispravno podijeliti lažnu sliku putovanja sa svojim prijateljem kako biste dobili više lajkova, iako niste bili?", options: [{ text: "Da, svi to rade.", isCorrect: false }, { text: "Da, jer ne šteti nikome.", isCorrect: false }, { text: "Ne, ovo je problem poštenja i obmanjuje pratioce.", isCorrect: true }, { text: "Ne, jer stvara zavist kada dobijete previše lajkova.", isCorrect: false }] },
+                    { text: "Pretpostavimo da ste usred linč kampanje na društvenim mrežama. Iako nemate informacija o toj osobi, da li biste napisali zao komentar kao i svi ostali?", options: [{ text: "Da, svi pišu, pa je u redu.", isCorrect: false }, { text: "Da, ta osoba to zaslužuje.", isCorrect: false }, { text: "Ne, ovo podstiče kulturu linča i pokazuje nedostatak empatije.", isCorrect: true }, { text: "Ne, ali ovo će smanjiti broj mojih pratilaca.", isCorrect: false }] },
+                    { text: "Dijeljenje smiješne, ali privatne fotografije prijatelja na društvenim mrežama bez njegove dozvole oštećuje koju vrijednost?", options: [{ text: "Jača vaše prijateljstvo.", isCorrect: false }, { text: "Povećava vašu popularnost.", isCorrect: false }, { text: "Šteti vrijednostima privatnosti i poštovanja.", isCorrect: true }, { text: "Šteti vrijednosti poštenja.", isCorrect: false }] },
+                    { text: "Dijeljenje svakog trenutka vašeg života (obroci, učenje, porodica) na društvenim mrežama, kakav uticaj ima na tradicionalnu vrijednost 'privatnosti'?", options: [{ text: "Jača tradicionalne vrijednosti.", isCorrect: false }, { text: "Potpuno briše koncept privatnosti.", isCorrect: true }, { text: "Ne nanosi štetu jer dijelite samo s prijateljima.", isCorrect: false }, { text: "Čini život zanimljivijim.", isCorrect: false }] },
+                    { text: "Počeli ste se osjećati neadekvatno nakon što ste vidjeli savršene živote na društvenim mrežama. Šta trebate učiniti da biste se nosili s tim osjećajem?", options: [{ text: "Trebali biste pokušati da i vaš život izgleda savršenije.", isCorrect: false }, { text: "Trebate potpuno prestati objavljivati.", isCorrect: false }, { text: "Trebate biti zadovoljni i ne fokusirati se na kurirane živote drugih.", isCorrect: true }, { text: "Trebali biste početi kritikovati njihove objave.", isCorrect: false }] },
+                    { text: "Škola se proširila glasinom. Ako je podijelite na društvenim mrežama bez provjere njene autentičnosti, koju vrijednost oštećuje?", options: [{ text: "Poštenje u virtuelnom okruženju.", isCorrect: false }, { text: "Istina i poštenje.", isCorrect: true }, { text: "Sloboda dijeljenja.", isCorrect: false }, { text: "Brzina komunikacije.", isCorrect: false }] },
+                    { text: "Pisanje grubih i ponižavajućih komentara nepoznatom igraču u online igri dovodi do kakvog etičkog problema?", options: [{ text: "Nema problema jer je to samo igra.", isCorrect: false }, { text: "Normalizuje nepoštovanje skrivajući se iza anonimnosti.", isCorrect: true }, { text: "To je problem jer ne slijedi pravila igre.", isCorrect: false }, { text: "To nije problem jer je samo taj igrač uznemiren.", isCorrect: false }] },
+                    { text: "Vaš prijatelj vam je poslao privatnu poruku govoreći 'ne govori nikome'. Vi ste to rekli drugom prijatelju. Koja je posljedica ovog čina?", options: [{ text: "Tajna će se brže širiti online.", isCorrect: false }, { text: "Povjerenje između vas i vašeg prijatelja će biti narušeno.", isCorrect: true }, { text: "Niko neće mariti za ovu tajnu.", isCorrect: false }, { text: "Vaš prijatelj će vam zahvaliti što ste podijelili tajnu online.", isCorrect: false }] },
+                    { text: "U raspravi na društvenim mrežama, većina je napala nevinu osobu. Suprotno većini, vi ste branili tu osobu. Koju vrlinu odražava ovo djelo?", options: [{ text: "Slijedeći pravila društvenih medija.", isCorrect: false }, { text: "Osjećaj hrabrosti i pravde.", isCorrect: true }, { text: "Doprinos kulturi linča.", isCorrect: false }, { text: "Briga samo za svoje mišljenje.", isCorrect: false }] },
+                    { text: "Stalno gledate u svoj telefon čak i kada ste s prijateljima. Koje vrijednosti ovaj ponašanje narušava?", options: [{ text: "Zabava i hobiji.", isCorrect: false }, { text: "Tehnologija i komunikacija.", isCorrect: false }, { text: "Odnosi u stvarnom životu, odgovornost i ravnoteža.", isCorrect: true }, { text: "Online odnosi.", isCorrect: false }] }
+                ]
+            },
+            ka: {
+                title: "ციფრული ღირებულებების ტესტი 🎯",
+                introText: "ციფრული სამყარო, სადაც სულ უფრო მეტ დროს ვატარებთ, გვაძლევს ახალ ურთიერთქმედებისა და კომუნიკაციის ფორმებს. ამ ტესტში, თქვენი ჯგუფი გაზომავს რამდენად ძლიერია თქვენი ეთიკური კომპასი ციფრულ სამყაროში. იპოვეთ სწორი ვარიანტი თითოეული კითხვისთვის, რომ მიიღოთ უმაღლესი ქულა!",
+                groupNamePlaceholder: "შეიყვანეთ თქვენი ჯგუფის სახელი",
+                startButton: "ტესტის დაწყება",
+                groupNameLabel: "ჯგუფის სახელი:",
+                questionLabel: "კითხვა",
+                valuesLabel: "ღირებულებები",
+                footprintLabel: "ციფრული შეცდომები",
+                questionPlaceholder: "კითხვის ტექსტი აქ გამოჩნდება...",
+                endTitle: "თქვენი თავგადასავალი დასრულდა! 🎉",
+                finalScoreLabel: "სწორი პასუხების რაოდენობა",
+                restartButton: "ხელახლა თამაში",
+                messages: {
+                    high: "გილოცავთ თქვენს ციფრულ ღირებულებებს! თქვენ დაამტკიცეთ, რომ ხართ ნამდვილი ციფრული მოქალაქეები, აკეთებთ შეგნებულ და ეთიკურ არჩევანს.",
+                    medium: "კარგი დასაწყისია! თქვენ იცით როგორ გამოიყენოთ თქვენი კომპასი ციფრულ სამყაროში. შეგიძლიათ გაუმჯობესდეთ გარკვეულ თემებზე მეტად დაფიქრებით.",
+                    low: "თქვენ გჭირდებათ მეტი პრაქტიკა! ძალიან მნიშვნელოვანია სიფრთხილე და სწორი გადაწყვეტილებების მიღება ციფრულ სამყაროში."
+                },
+                questions: [
+                    { text: "სწორია თუ არა ყალბი ფოტოს გაზიარება მეგობართან ერთად, რათა მეტი მოწონება მიიღოთ, მიუხედავად იმისა, რომ არ წახვედით?", options: [{ text: "დიახ, ყველა ასე აკეთებს.", isCorrect: false }, { text: "დიახ, რადგან ეს არავის აყენებს ზიანს.", isCorrect: false }, { text: "არა, ეს არის პატიოსნების საკითხი და ატყუებს მიმდევრებს.", isCorrect: true }, { text: "არა, რადგან ეს შურს იწვევს, როდესაც ძალიან ბევრ მოწონებას მიიღებთ.", isCorrect: false }] },
+                    { text: "დავუშვათ, თქვენ ხართ სოციალური მედიის ლინჩის კამპანიის შუაგულში. მიუხედავად იმისა, რომ თქვენ არ გაქვთ ინფორმაცია ამ ადამიანის შესახებ, დაწერთ თუ არა ცუდ კომენტარს, როგორც სხვები?", options: [{ text: "დიახ, ყველა წერს, ასე რომ, ეს კარგია.", isCorrect: false }, { text: "დიახ, ეს ადამიანი ამას იმსახურებს.", isCorrect: false }, { text: "არა, ეს კვებავს ლინჩის კულტურას და აჩვენებს ემპათიის ნაკლებობას.", isCorrect: true }, { text: "არა, მაგრამ ეს შეამცირებს ჩემს მიმდევრებს.", isCorrect: false }] },
+                    { text: "მეგობრის სასაცილო, მაგრამ პირადი ფოტოს გაზიარება სოციალურ მედიაში მისი ნებართვის გარეშე, რომელ ღირებულებას აზიანებს?", options: [{ text: "ეს ამაგრებს თქვენს მეგობრობას.", isCorrect: false }, { text: "ეს ზრდის თქვენს პოპულარობას.", isCorrect: false }, { text: "ეს აზიანებს კონფიდენციალურობისა და პატივისცემის ღირებულებებს.", isCorrect: true }, { text: "ეს აზიანებს პატიოსნების ღირებულებას.", isCorrect: false }] },
+                    { text: "თქვენი ცხოვრების ყველა მომენტის (კვება, სწავლა, ოჯახი) სოციალურ მედიაში გაზიარება, რა გავლენას ახდენს 'კონფიდენციალურობის' ტრადიციულ ღირებულებაზე?", options: [{ text: "ეს აძლიერებს ტრადიციულ ღირებულებებს.", isCorrect: false }, { text: "ეს მთლიანად შლის კონფიდენციალურობის კონცეფციას.", isCorrect: true }, { text: "ეს ზიანს არ აყენებს, რადგან თქვენ მხოლოდ მეგობრებთან აზიარებთ.", isCorrect: false }, { text: "ეს ცხოვრებას უფრო საინტერესოს ხდის.", isCorrect: false }] },
+                    { text: "თქვენ დაიწყეთ თავის არაადეკვატურად შეგრძნება სოციალურ მედიაში იდეალური ცხოვრების ნახვის შემდეგ. რა უნდა გააკეთოთ ამ გრძნობასთან საბრძოლველად?", options: [{ text: "თქვენ უნდა შეეცადოთ, რომ თქვენი ცხოვრებაც უფრო იდეალური გამოიყურებოდეს.", isCorrect: false }, { text: "თქვენ უნდა შეწყვიტოთ პოსტების გაკეთება.", isCorrect: false }, { text: "თქვენ უნდა იყოთ კმაყოფილი და არ გაამახვილოთ ყურადღება სხვების შერჩეულ ცხოვრებაზე.", isCorrect: true }, { text: "თქვენ უნდა დაიწყოთ მათი პოსტების კრიტიკა.", isCorrect: false }] },
+                    { text: "სკოლაში ჭორი გავრცელდა. თუ თქვენ გააზიარებთ მას სოციალურ მედიაში მისი ნამდვილობის შემოწმების გარეშე, რომელ ღირებულებას აზიანებს?", options: [{ text: "პატიოსნება ვირტუალურ გარემოში.", isCorrect: false }, { text: "სიმართლე და პატიოსნება.", isCorrect: true }, { text: "გაზიარების თავისუფლება.", isCorrect: false }, { text: "კომუნიკაციის სიჩქარე.", isCorrect: false }] },
+                    { text: "რა ეთიკურ პრობლემას იწვევს უხეში და დამამცირებელი კომენტარების წერა უცნობი მოთამაშისთვის ონლაინ თამაშში?", options: [{ text: "პრობლემა არ არის, რადგან ეს მხოლოდ თამაშია.", isCorrect: false }, { text: "ეს ახდენს უპატივცემულობის ნორმალიზებას ანონიმურობის მიღმა დამალვით.", isCorrect: true }, { text: "ეს პრობლემაა, რადგან ის არ შეესაბამება თამაშის წესებს.", isCorrect: false }, { text: "ეს არ არის პრობლემა, რადგან მხოლოდ ის მოთამაშე არის გაღიზიანებული.", isCorrect: false }] },
+                    { text: "თქვენს მეგობარმა გამოგიგზავნათ პირადი შეტყობინება, სადაც ნათქვამია 'არავის უთხრა'. თქვენ უთხარით ეს საიდუმლო სხვა მეგობარს. რა არის ამ მოქმედების შედეგი?", options: [{ text: "საიდუმლო უფრო სწრაფად გავრცელდება ონლაინ.", isCorrect: false }, { text: "თქვენსა და თქვენს მეგობარს შორის ნდობის კავშირი დაზიანდება.", isCorrect: true }, { text: "არავის არ აინტერესებს ეს საიდუმლო.", isCorrect: false }, { text: "თქვენი მეგობარი მადლობას გადაგიხდით საიდუმლოს ონლაინ გაზიარებისთვის.", isCorrect: false }] },
+                    { text: "სოციალურ მედიაში კამათის დროს, უმრავლესობამ დაიწყო უდანაშაულო ადამიანზე თავდასხმა. უმრავლესობისგან განსხვავებით, თქვენ დაიცავით ეს ადამიანი. რა სათნოებას ასახავს ეს მოქმედება?", options: [{ text: "სოციალური მედიის წესების დაცვა.", isCorrect: false }, { text: "გამბედაობისა და სამართლიანობის გრძნობა.", isCorrect: true }, { text: "ლინჩის კულტურაში წვლილის შეტანა.", isCorrect: false }, { text: "მხოლოდ საკუთარ აზრზე ზრუნვა.", isCorrect: false }] },
+                    { text: "თქვენ მუდმივად ამოწმებთ თქვენს ტელეფონს მაშინაც კი, როცა მეგობრებთან ერთად ხართ. რა ღირებულებებს აზიანებს ეს ქცევა?", options: [{ text: "გასართობი და ჰობი.", isCorrect: false }, { text: "ტექნოლოგია და კომუნიკაცია.", isCorrect: false }, { text: "რეალური ცხოვრების ურთიერთობები, პასუხისმგებლობა და ბალანსი.", isCorrect: true }, { text: "ონლაინ ურთიერთობები.", isCorrect: false }] }
+                ]
+            },
+            sq: {
+                title: "Testi i Vlerave Dixhitale 🎯",
+                introText: "Bota dixhitale, ku kalojmë gjithnjë e më shumë kohë, ofron forma të reja të ndërveprimit dhe komunikimit. Në këtë test, grupi juaj do të masë sa i fortë është kompasi juaj etik në botën dixhitale. Gjeni opsionin e saktë për çdo pyetje për të marrë rezultatin më të lartë!",
+                groupNamePlaceholder: "Shkruani Emrin e Grupit Tuaj",
+                startButton: "Fillo Testin",
+                groupNameLabel: "Emri i Grupit:",
+                questionLabel: "Pyetja",
+                valuesLabel: "Vlerat",
+                footprintLabel: "Gabime Dixhitale",
+                questionPlaceholder: "Teksti i pyetjes do të shfaqet këtu...",
+                endTitle: "Aventura Juaj Ka Përfunduar! 🎉",
+                finalScoreLabel: "Numri i Përgjigjeve të Sakta",
+                restartButton: "Luaj Sërish",
+                messages: {
+                    high: "Urime për vlerat tuaja dixhitale! Keni dëshmuar se jeni qytetarë të vërtetë dixhitalë duke bërë zgjedhje të ndërgjegjshme dhe etike.",
+                    medium: "Një fillim i mirë! Ju dini si të përdorni kompasin tuaj në botën dixhitale. Mund të përmirësoheni duke menduar më shumë për tema të caktuara.",
+                    low: "Ju duhet më shumë praktikë! Është shumë e rëndësishme të jeni të kujdesshëm dhe të merrni vendime të drejta në botën dixhitale."
+                },
+                questions: [
+                    { text: "A është e drejtë të shpërndash një foto të rreme të një udhëtimi me mikun tuaj për të marrë më shumë pëlqime, edhe nëse nuk keni shkuar?", options: [{ text: "Po, të gjithë e bëjnë këtë.", isCorrect: false }, { text: "Po, sepse nuk i bën keq askujt.", isCorrect: false }, { text: "Jo, kjo është një çështje ndershmërie dhe mashtron ndjekësit.", isCorrect: true }, { text: "Jo, sepse krijon zili kur merrni shumë pëlqime.", isCorrect: false }] },
+                    { text: "Supozoni se jeni në mes të një fushate linçimi në rrjetet sociale. Edhe nëse nuk keni informacion rreth personit, a do të shkruanit një koment të keq si të gjithë të tjerët?", options: [{ text: "Po, të gjithë po shkruajnë, kështu që është në rregull.", isCorrect: false }, { text: "Po, personi e meriton këtë.", isCorrect: false }, { text: "Jo, kjo nxit një kulturë linçimi dhe tregon mungesë ndjeshmërie.", isCorrect: true }, { text: "Jo, por kjo do të ulë numrin e ndjekësve të mi.", isCorrect: false }] },
+                    { text: "Shpërndarja e një fotoje qesharake, por private të një miku në rrjetet sociale pa lejen e tij dëmton çfarë vlere?", options: [{ text: "Forcon miqësinë tuaj.", isCorrect: false }, { text: "Rrit popullaritetin tuaj.", isCorrect: false }, { text: "Dëmton vlerat e privatësisë dhe respektit.", isCorrect: true }, { text: "Dëmton vlerën e ndershmërisë.", isCorrect: false }] },
+                    { text: "Shpërndarja e çdo momenti të jetës suaj (vakte, studim, familje) në rrjetet sociale, çfarë ndikimi ka në vlerën tradicionale të 'privatësisë'?", options: [{ text: "Forcon vlerat tradicionale.", isCorrect: false }, { text: "E fshin plotësisht konceptin e privatësisë.", isCorrect: true }, { text: "Nuk shkakton dëm sepse shpërndani vetëm me miqtë.", isCorrect: false }, { text: "E bën jetën më interesante.", isCorrect: false }] },
+                    { text: "Ju filluat të ndiheni të pamjaftueshëm pasi keni parë jetë të përsosura në rrjetet sociale. Çfarë duhet të bëni për të përballuar këtë ndjenjë?", options: [{ text: "Duhet të përpiqeni ta bëni edhe jetën tuaj të duket më e përsosur.", isCorrect: false }, { text: "Duhet të ndaloni plotësisht postimin.", isCorrect: false }, { text: "Duhet të jeni të kënaqur dhe të mos përqendroheni në jetët e kuruara të të tjerëve.", isCorrect: true }, { text: "Duhet të filloni të kritikoni postimet e tyre.", isCorrect: false }] },
+                    { text: "Një thashethem u përhap në shkollë. Nëse e shpërndani atë në rrjetet sociale pa verifikuar vërtetësinë e tij, çfarë vlere dëmton?", options: [{ text: "Ndershmërinë në një mjedis virtual.", isCorrect: false }, { text: "Vërtetësinë dhe ndershmërinë.", isCorrect: true }, { text: "Lirinë e shpërndarjes.", isCorrect: false }, { text: "Shpejtësinë e komunikimit.", isCorrect: false }] },
+                    { text: "Shkrimi i komenteve të vrazhda dhe poshtëruese ndaj një lojtari të panjohur në një lojë online, çfarë lloj problemi etik shkakton?", options: [{ text: "Nuk ka asnjë problem sepse është vetëm një lojë.", isCorrect: false }, { text: "Normalizon mungesën e respektit duke u fshehur pas anonimitetit.", isCorrect: true }, { text: "Është një problem sepse nuk ndjek rregullat e lojës.", isCorrect: false }, { text: "Nuk është një problem sepse vetëm ai lojtar është i mërzitur.", isCorrect: false }] },
+                    { text: "Miku juaj ju dërgoi një mesazh privat duke thënë 'mos i trego askujt'. Ju i treguat këtë sekret një miku tjetër. Cila është pasoja e këtij veprimi?", options: [{ text: "Sekreti do të përhapet më shpejt online.", isCorrect: false }, { text: "Lidhja e besimit mes jush dhe mikut tuaj do të dëmtohet.", isCorrect: true }, { text: "Askush nuk do të kujdeset për këtë sekret.", isCorrect: false }, { text: "Miku juaj do t'ju falënderojë që e keni shpërndarë sekretin online.", isCorrect: false }] },
+                    { text: "Në një debat në rrjetet sociale, shumica filloi të sulmojë një person të pafajshëm. Ndryshe nga shumica, ju e mbrojtët atë person. Cila virtyt e pasqyron këtë veprim?", options: [{ text: "Ndershmërinë në një mjedis virtual.", isCorrect: false }, { text: "Ndjeshmërinë dhe drejtësinë.", isCorrect: true }, { text: "Ndihmën në kulturën e linçimit.", isCorrect: false }, { text: "Kujdesin vetëm për mendimin tuaj.", isCorrect: false }] },
+                    { text: "Ju shikoni vazhdimisht telefonin tuaj edhe kur jeni me miqtë. Cilat vlera dëmton ky sjellje?", options: [{ text: "Argëtimi dhe hobit.", isCorrect: false }, { text: "Teknologjia dhe komunikimi.", isCorrect: false }, { text: "Marrëdhëniet në jetën reale, përgjegjësia dhe ekuilibri.", isCorrect: true }, { text: "Marrëdhëniet online.", isCorrect: false }] }
+                ]
+            },
+            hu: {
+                title: "Digitális Értékek Tesztje 🎯",
+                introText: "A digitális világ, ahol egyre több időt töltünk, újfajta interakciókat és kommunikációt kínál. Ebben a tesztben a csoportod felméri, milyen erős az etikai iránytűje a digitális világban. Találd meg a helyes opciót minden kérdésre, hogy a legmagasabb pontszámot szerezd meg!",
+                groupNamePlaceholder: "Írd be a csoportod nevét",
+                startButton: "Teszt indítása",
+                groupNameLabel: "Csoport neve:",
+                questionLabel: "Kérdés",
+                valuesLabel: "Értékek",
+                footprintLabel: "Digitális Hibák",
+                questionPlaceholder: "A kérdés szövege itt fog megjelenni...",
+                endTitle: "Kalandod Vége! 🎉",
+                finalScoreLabel: "Helyes válaszok száma",
+                restartButton: "Újraindítás",
+                messages: {
+                    high: "Gratulálok a digitális értékeidhez! Tudatos és etikus döntésekkel igazi digitális polgárnak bizonyultál.",
+                    medium: "Jó kezdés! Tudod, hogyan használd az iránytűdet a digitális világban. Bizonyos témákról többet gondolkodva tökéletesítheted magad.",
+                    low: "Több gyakorlásra van szükséged! Nagyon fontos, hogy óvatos legyél és helyes döntéseket hozz a digitális világban."
+                },
+                questions: [
+                    { text: "Helyes dolog-e megosztani egy hamis fényképet egy utazásról a barátoddal, hogy több like-ot szerezz, még akkor is, ha nem is mentél el?", options: [{ text: "Igen, mindenki így csinálja.", isCorrect: false }, { text: "Igen, mert senkinek sem árt.", isCorrect: false }, { text: "Nem, ez a becsületesség kérdése, és megtéveszti a követőket.", isCorrect: true }, { text: "Nem, mert irigységet szül, ha túl sok like-ot kapsz.", isCorrect: false }] },
+                    { text: "Tételezzük fel, hogy egy közösségi média lincselési kampány közepébe kerültél. Annak ellenére, hogy nincs információd az illetőről, írnál egy csúnya megjegyzést, mint mindenki más?", options: [{ text: "Igen, mindenki ír, szóval rendben van.", isCorrect: false }, { text: "Igen, az illető megérdemli.", isCorrect: false }, { text: "Nem, ez táplálja a lincselési kultúrát és az empátia hiányát mutatja.", isCorrect: true }, { text: "Nem, de ez csökkentené a követőim számát.", isCorrect: false }] },
+                    { text: "Ha megosztasz egy vicces, de privát fotót a barátodról a közösségi médiában az ő engedélye nélkül, az milyen értéket károsít?", options: [{ text: "Megerősíti a barátságotokat.", isCorrect: false }, { text: "Növeli a népszerűségedet.", isCorrect: false }, { text: "Károsítja a magánélet és a tisztelet értékeit.", isCorrect: true }, { text: "Károsítja a becsületesség értékét.", isCorrect: false }] },
+                    { text: "Ha életed minden pillanatát (étkezés, tanulás, család) megosztod a közösségi médiában, az milyen hatással van a 'magánélet' hagyományos értékére?", options: [{ text: "Megerősíti a hagyományos értékeket.", isCorrect: false }, { text: "Teljesen eltörli a magánélet fogalmát.", isCorrect: true }, { text: "Nem okoz kárt, mert csak a barátokkal osztod meg.", isCorrect: false }, { text: "Érdekesebbé teszi az életet.", isCorrect: false }] },
+                    { text: "Kezded úgy érezni, hogy az életed nem elég jó a közösségi médiában látott tökéletes életekhez képest. Mit kell tenned, hogy megküzdj ezzel az érzéssel?", options: [{ text: "Meg kell próbálnod a saját életedet is tökéletesebbnek mutatni.", isCorrect: false }, { text: "Teljesen abba kell hagynod a posztolást.", isCorrect: false }, { text: "Elégedettnek kell lenned, és nem szabad mások gondosan összeválogatott életére fókuszálnod.", isCorrect: true }, { text: "El kell kezdened kritizálni a posztjaikat.", isCorrect: false }] },
+                    { text: "Elterjedt egy pletyka az iskolában. Ha megosztod a közösségi médiában anélkül, hogy ellenőriznéd a hitelességét, milyen értéket károsít?", options: [{ text: "A becsületességet a virtuális környezetben.", isCorrect: false }, { text: "Az igazságot és a becsületességet.", isCorrect: true }, { text: "A megosztás szabadságát.", isCorrect: false }, { text: "A kommunikáció sebességét.", isCorrect: false }] },
+                    { text: "Ha durva és megalázó megjegyzéseket írsz egy ismeretlen játékosnak egy online játékban, az milyen etikai problémához vezet?", options: [{ text: "Nincs probléma, mert ez csak egy játék.", isCorrect: false }, { text: "Az anonimitás mögé bújva normalizálja a tiszteletlenséget.", isCorrect: true }, { text: "Ez probléma, mert nem követi a játék szabályait.", isCorrect: false }, { text: "Ez nem probléma, mert csak az a játékos bosszankodik.", isCorrect: false }] },
+                    { text: "A barátod elküldött neked egy privát üzenetet, amiben azt mondta, 'ne mondd el senkinek'. Te elmondtad a titkot egy másik barátodnak. Mi lesz ennek a cselekedetnek a következménye?", options: [{ text: "A titok gyorsabban terjed az interneten.", isCorrect: false }, { text: "A bizalmi köztetek meggyengül.", isCorrect: true }, { text: "Senkit sem fog érdekelni ez a titok.", isCorrect: false }, { text: "A barátod megköszöni, hogy megosztottad a titkot az interneten.", isCorrect: false }] },
+                    { text: "Egy közösségi média vita során a többség elkezdett támadni egy ártatlan embert. A többséggel ellentétben te megvédted az illetőt. Milyen erényt tükröz ez a cselekedet?", options: [{ text: "A közösségi média szabályainak követését.", isCorrect: false }, { text: "A bátorság és az igazságosság érzését.", isCorrect: true }, { text: "A lincselési kultúrához való hozzájárulást.", isCorrect: false }, { text: "Csak a saját véleményeddel való törődést.", isCorrect: false }] },
+                    { text: "Még akkor is folyamatosan a telefonodat nézed, amikor barátaiddal vagy. Milyen értékeket rombol le ez a viselkedés?", options: [{ text: "A szórakozást és a hobbikat.", isCorrect: false }, { text: "A technológiát és a kommunikációt.", isCorrect: false }, { text: "A valós életben lévő kapcsolatokat, a felelősséget és az egyensúlyt.", isCorrect: true }, { text: "Az online kapcsolatokat.", isCorrect: false }] }
+                ]
+            },
+            ru: {
+                title: "Тест на цифровые ценности 🎯",
+                introText: "Цифровой мир, где мы проводим все больше времени, предлагает новые формы взаимодействия и общения. В этом тесте ваша группа измерит, насколько силен ваш этический компас в цифровом мире. Найдите правильный вариант для каждого вопроса, чтобы получить наивысший балл!",
+                groupNamePlaceholder: "Введите имя вашей группы",
+                startButton: "Начать тест",
+                groupNameLabel: "Имя группы:",
+                questionLabel: "Вопрос",
+                valuesLabel: "Ценности",
+                footprintLabel: "Цифровые ошибки",
+                questionPlaceholder: "Текст вопроса появится здесь...",
+                endTitle: "Ваше приключение окончено! 🎉",
+                finalScoreLabel: "Количество правильных ответов",
+                restartButton: "Играть снова",
+                messages: {
+                    high: "Отлично справляетесь с цифровыми ценностями! Вы доказали, что являетесь настоящими цифровыми гражданами, делая осознанный и этичный выбор.",
+                    medium: "Хорошее начало! Вы знаете, как использовать свой компас в цифровом мире. Вы можете стать лучше, если больше подумаете над некоторыми темами.",
+                    low: "Вам нужно больше практики! В цифровом мире очень важно быть осторожным и принимать правильные решения."
+                },
+                questions: [
+                    { text: "Считаете ли вы правильным делиться поддельной фотографией из поездки с вашим другом, чтобы получить больше лайков, хотя вы там не были?", options: [{ text: "Да, все так делают.", isCorrect: false }, { text: "Да, потому что это никому не вредит.", isCorrect: false }, { text: "Нет, это вопрос честности и обманывает подписчиков.", isCorrect: true }, { text: "Нет, потому что это вызывает зависть, когда получаешь слишком много лайков.", isCorrect: false }] },
+                    { text: "Предположим, вы оказались в центре кампании 'линча' в социальных сетях. Несмотря на то, что у вас нет информации об этом человеке, вы бы написали злобный комментарий, как и все остальные?", options: [{ text: "Да, все пишут, так что это нормально.", isCorrect: false }, { text: "Да, этот человек заслуживает этого.", isCorrect: false }, { text: "Нет, это подпитывает культуру 'линча' и показывает отсутствие эмпатии.", isCorrect: true }, { text: "Нет, но это уменьшит количество моих подписчиков.", isCorrect: false }] },
+                    { text: "Публикация смешной, но личной фотографии друга в социальных сетях без его разрешения, какой ценности наносит ущерб?", options: [{ text: "Это укрепляет вашу дружбу.", isCorrect: false }, { text: "Это увеличивает вашу популярность.", isCorrect: false }, { text: "Это наносит ущерб ценностям конфиденциальности и уважения.", isCorrect: true }, { text: "Это наносит ущерб ценности честности.", isCorrect: false }] },
+                    { text: "Публикация каждого момента вашей жизни (еда, учеба, семья) в социальных сетях, какое влияние она оказывает на традиционную ценность 'конфиденциальности'?", options: [{ text: "Это укрепляет традиционные ценности.", isCorrect: false }, { text: "Это полностью стирает понятие конфиденциальности.", isCorrect: true }, { text: "Это не наносит вреда, потому что вы делитесь только с друзьями.", isCorrect: false }, { text: "Это делает жизнь более интересной.", isCorrect: false }] },
+                    { text: "Вы начали чувствовать себя неполноценным после просмотра идеальной жизни в социальных сетях. Что вам следует сделать, чтобы справиться с этим чувством?", options: [{ text: "Вам следует попробовать сделать свою жизнь более идеальной.", isCorrect: false }, { text: "Вам следует полностью прекратить публиковать.", isCorrect: false }, { text: "Вам следует быть довольным и не фокусироваться на специально отобранной жизни других.", isCorrect: true }, { text: "Вам следует начать критиковать их публикации.", isCorrect: false }] },
+                    { text: "В школе распространился слух. Если вы поделитесь им в социальных сетях, не проверив его подлинность, какой ценности это нанесет ущерб?", options: [{ text: "Честности в виртуальной среде.", isCorrect: false }, { text: "Правде и честности.", isCorrect: true }, { text: "Свободе публикации.", isCorrect: false }, { text: "Скорости общения.", isCorrect: false }] },
+                    { text: "Написание грубых и унизительных комментариев незнакомому игроку в онлайн-игре, к какой этической проблеме это приводит?", options: [{ text: "Нет проблем, потому что это просто игра.", isCorrect: false }, { text: "Это нормализует неуважение, прячась за анонимностью.", isCorrect: true }, { text: "Это проблема, потому что это не соответствует правилам игры.", isCorrect: false }, { text: "Это не проблема, потому что только этот игрок расстроен.", isCorrect: false }] },
+                    { text: "Ваш друг отправил вам личное сообщение со словами 'никому не говори'. Вы рассказали этот секрет другому другу. Каковы последствия этого поступка?", options: [{ text: "Секрет быстрее распространится в интернете.", isCorrect: false }, { text: "Доверие между вами и вашим другом будет нарушено.", isCorrect: true }, { text: "Никто не будет заботиться об этом секрете.", isCorrect: false }, { text: "Ваш друг поблагодарит вас за то, что вы поделились секретом в интернете.", isCorrect: false }] },
+                    { text: "В споре в социальных сетях большинство начало нападать на невинного человека. В отличие от большинства, вы защитили этого человека. Какую добродетель отражает этот поступок?", options: [{ text: "Следование правилам социальных сетей.", isCorrect: false }, { text: "Чувство мужества и справедливости.", isCorrect: true }, { text: "Вклад в культуру 'линча'.", isCorrect: false }, { text: "Забота только о своем собственном мнении.", isCorrect: false }] },
+                    { text: "Вы постоянно смотрите в свой телефон, даже когда находитесь с друзьями. Какие ценности разрушает это поведение?", options: [{ text: "Развлечения и хобби.", isCorrect: false }, { text: "Технологии и общение.", isCorrect: false }, { text: "Отношения в реальной жизни, ответственность и баланс.", isCorrect: true }, { text: "Онлайн-отношения.", isCorrect: false }] }
+                ]
+            }
+        };
+
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const groupNameInput = document.getElementById('group-name-input');
+        const langSelect = document.getElementById('lang-select');
+        const groupNameDisplay = document.getElementById('group-name');
+        const questionText = document.getElementById('question-text');
+        const scoreText = document.getElementById('score-text');
+        const optionsContainer = document.getElementById('options-container');
+        const valuesBar = document.getElementById('values-bar');
+        const footprintBar = document.getElementById('footprint-bar');
+        const finalMessage = document.getElementById('final-message');
+        const finalScoreText = document.getElementById('final-score-text');
+
+        let groupName;
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let currentLang = 'tr';
+        let currentQuestions = [];
+        const totalQuestions = 10;
+        const progressStep = 100 / totalQuestions;
+
+        function setLanguage(langCode) {
+            const t = translations[langCode];
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('intro-text').textContent = t.introText;
+            document.getElementById('group-name-input').placeholder = t.groupNamePlaceholder;
+            document.getElementById('start-button').textContent = t.startButton;
+            document.getElementById('group-name-label').textContent = t.groupNameLabel;
+            document.getElementById('question-label').textContent = t.questionLabel;
+            document.getElementById('values-label').textContent = t.valuesLabel;
+            document.getElementById('footprint-label').textContent = t.footprintLabel;
+            document.getElementById('question-text').textContent = t.questionPlaceholder;
+            document.getElementById('end-title').textContent = t.endTitle;
+            document.getElementById('final-score-label').textContent = t.finalScoreLabel;
+            document.getElementById('restart-button').textContent = t.restartButton;
+            currentLang = langCode;
+            currentQuestions = t.questions;
+        }
+
+        langSelect.addEventListener('change', (event) => {
+            setLanguage(event.target.value);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage(langSelect.value);
+        });
+
+        function startGame() {
+            groupName = groupNameInput.value.trim() || translations[currentLang].groupNamePlaceholder;
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            groupNameDisplay.textContent = groupName;
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            updateScoreAndBars();
+            showQuestion();
+        }
+
+        function updateScoreAndBars() {
+            scoreText.textContent = `${currentQuestionIndex} / ${totalQuestions}`;
+            valuesBar.style.width = `${correctAnswers * progressStep}%`;
+            footprintBar.style.width = `${incorrectAnswers * progressStep}%`;
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= totalQuestions) {
+                endGame();
+                return;
+            }
+
+            const question = currentQuestions[currentQuestionIndex];
+            questionText.textContent = `${currentQuestionIndex + 1}. ${question.text}`;
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option) => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.className = 'option-button';
+                button.onclick = () => handleChoice(option);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleChoice(selectedOption) {
+            if (selectedOption.isCorrect) {
+                correctAnswers++;
+            } else {
+                incorrectAnswers++;
+            }
+            currentQuestionIndex++;
+            updateScoreAndBars();
+            showQuestion();
+        }
+
+        function endGame() {
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+
+            let messageKey;
+            if (correctAnswers >= 8) {
+                messageKey = 'high';
+            } else if (correctAnswers >= 5) {
+                messageKey = 'medium';
+            } else {
+                messageKey = 'low';
+            }
+
+            finalMessage.textContent = translations[currentLang].messages[messageKey];
+            finalScoreText.textContent = `${correctAnswers} / ${totalQuestions}`;
+        }
+
+        function restartGame() {
+            endScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+            groupNameInput.value = '';
+        }
+    </script>
+</body>
+</html>
